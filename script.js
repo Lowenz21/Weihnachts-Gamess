@@ -12,7 +12,6 @@ const musicBtn = document.getElementById("musicBtn");
 
 const ITEM_HEIGHT = 64;
 const FREEZE_TIME = 500;
-const SFX_GAIN = 3;
 const music = new Audio("./media/audio/music.mp3");
 music.loop = true;
 music.volume = 0.2;
@@ -26,7 +25,6 @@ let paused = false;
 let spawnTimer = null;
 let freezeTimer = null;
 let musicOn = true;
-let audioCtx = null;
 
 function movePlayer(clientX) {
     if (frozen || !running) return;
@@ -48,57 +46,51 @@ game.addEventListener("pointermove", (event) => {
     movePlayer(event.clientX);
 });
 
-function tone(freq, duration, type = "square", volume = 0.08, delay = 0) {
-    if (!audioCtx) return;
-    const t = audioCtx.currentTime + delay;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, t);
-    gain.gain.setValueAtTime(Math.min(volume * SFX_GAIN, 1), t);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(t);
-    osc.stop(t + duration);
+const sfx = {
+    catch: new Audio("./media/audio/catch.wav"),
+    miss: new Audio("./media/audio/miss.wav"),
+    freeze: new Audio("./media/audio/freeze.wav"),
+    evil: new Audio("./media/audio/evil.wav"),
+    gameover: new Audio("./media/audio/gameover.wav")
+};
+
+function unlockSfx() {
+    Object.values(sfx).forEach((a) => {
+        a.muted = true;
+        a.play().then(() => {
+            a.pause();
+            a.currentTime = 0;
+            a.muted = false;
+        }).catch(() => {
+            a.muted = false;
+        });
+    });
 }
 
-function sweep(from, to, duration, type = "sawtooth", volume = 0.08) {
-    if (!audioCtx) return;
-    const t = audioCtx.currentTime;
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(from, t);
-    osc.frequency.exponentialRampToValueAtTime(to, t + duration);
-    gain.gain.setValueAtTime(Math.min(volume * SFX_GAIN, 1), t);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start(t);
-    osc.stop(t + duration);
+function playSfx(name) {
+    const a = sfx[name];
+    a.currentTime = 0;
+    a.play().catch(() => {});
 }
 
 function playCatchSound() {
-    tone(660, 0.1, "square", 0.07);
-    tone(880, 0.14, "square", 0.07, 0.08);
+    playSfx("catch");
 }
 
 function playMissSound() {
-    sweep(300, 150, 0.2, "triangle", 0.1);
+    playSfx("miss");
 }
 
 function playFreezeSound() {
-    sweep(1800, 400, 0.45, "sine", 0.1);
-    tone(1400, 0.2, "triangle", 0.05, 0.1);
+    playSfx("freeze");
 }
 
 function playEvilSound() {
-    sweep(180, 60, 0.4, "sawtooth", 0.12);
+    playSfx("evil");
 }
 
 function playGameOverSound() {
-    [392, 330, 262, 196].forEach((f, i) => tone(f, 0.3, "triangle", 0.1, i * 0.25));
+    playSfx("gameover");
 }
 
 function playMusic() {
@@ -310,8 +302,7 @@ function resetGame() {
 }
 
 function startGame() {
-    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    if (audioCtx.state === "suspended") audioCtx.resume();
+    unlockSfx();
     resetGame();
     paused = false;
     enterMobileMode();
@@ -346,7 +337,6 @@ document.addEventListener("visibilitychange", () => {
         stopMusic();
     } else if (paused) {
         paused = false;
-        if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
         scheduleSpawn();
         playMusic();
         requestWakeLock();
