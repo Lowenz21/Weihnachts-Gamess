@@ -12,9 +12,10 @@ const musicBtn = document.getElementById("musicBtn");
 
 const ITEM_HEIGHT = 64;
 const FREEZE_TIME = 500;
+const SFX_GAIN = 3;
 const music = new Audio("./media/audio/music.mp3");
 music.loop = true;
-music.volume = 0.35;
+music.volume = 0.2;
 
 let score = 0;
 let livesLeft = 3;
@@ -54,7 +55,7 @@ function tone(freq, duration, type = "square", volume = 0.08, delay = 0) {
     const gain = audioCtx.createGain();
     osc.type = type;
     osc.frequency.setValueAtTime(freq, t);
-    gain.gain.setValueAtTime(volume, t);
+    gain.gain.setValueAtTime(Math.min(volume * SFX_GAIN, 1), t);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
@@ -70,7 +71,7 @@ function sweep(from, to, duration, type = "sawtooth", volume = 0.08) {
     osc.type = type;
     osc.frequency.setValueAtTime(from, t);
     osc.frequency.exponentialRampToValueAtTime(to, t + duration);
-    gain.gain.setValueAtTime(volume, t);
+    gain.gain.setValueAtTime(Math.min(volume * SFX_GAIN, 1), t);
     gain.gain.exponentialRampToValueAtTime(0.0001, t + duration);
     osc.connect(gain);
     gain.connect(audioCtx.destination);
