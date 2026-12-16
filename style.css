@@ -160,6 +160,10 @@ body {
     z-index: 3;
 }
 
+#player.left {
+    scale: -1 1;
+}
+
 #player.frozen {
     filter: hue-rotate(160deg) brightness(1.25) saturate(0.6) drop-shadow(0 0 8px #bfe9ff);
 }

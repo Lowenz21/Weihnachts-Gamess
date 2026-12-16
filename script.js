@@ -14,11 +14,12 @@ const ITEM_HEIGHT = 64;
 const FREEZE_TIME = 500;
 const music = new Audio("./media/audio/music.mp3");
 music.loop = true;
-music.volume = 0.5;
+music.volume = 0.35;
 
 let score = 0;
 let livesLeft = 3;
 let frozen = false;
+let lastX = null;
 let running = false;
 let paused = false;
 let spawnTimer = null;
@@ -33,6 +34,8 @@ function movePlayer(clientX) {
     let x = clientX - rect.left - player.offsetWidth / 2;
     if (x < 0) x = 0;
     if (x > maxX) x = maxX;
+    if (lastX !== null && Math.abs(x - lastX) > 1) player.classList.toggle("left", x < lastX);
+    lastX = x;
     player.style.left = x + "px";
 }
 
@@ -297,7 +300,8 @@ function resetGame() {
     livesLeft = 3;
     frozen = false;
     clearTimeout(freezeTimer);
-    player.classList.remove("frozen");
+    player.classList.remove("frozen", "left");
+    lastX = null;
     updateScore();
     lives.forEach((life) => life.classList.remove("lost"));
     items.innerHTML = "";
