@@ -14,7 +14,7 @@ const ITEM_HEIGHT = 64;
 const FREEZE_TIME = 500;
 const music = new Audio("./media/audio/music.mp3");
 music.loop = true;
-music.volume = 0.5;
+music.volume = 0.65;
 
 let score = 0;
 let livesLeft = 3;
@@ -53,7 +53,7 @@ const sfx = {
     evil: new Audio("./media/audio/evil.wav"),
     gameover: new Audio("./media/audio/gameover.wav")
 };
-const SFX_VOLUME = 0.4;
+const SFX_VOLUME = 0.25;
 Object.values(sfx).forEach((a) => { a.volume = SFX_VOLUME; });
 
 function unlockSfx() {
